@@ -129,117 +129,85 @@ supprimez pas.**
 > dans `contact.html` **et** dans `en/contact.html`. C'est le seul
 > endroit où l'adresse est écrite.
 
-### 4.2 — ⚠️ Indispensable : faire exister `contact@fercomex-tcn.org`
+### 4.2 — L'adresse `contact@fercomex-tcn.org` — ✅ EN PLACE
 
-L'adresse affichée sur le site **n'existe pas encore**. Tant que ce n'est
-pas fait, tout message envoyé par le formulaire se perd. C'est le défaut
-le plus urgent du site.
+Configurée le 21 novembre 2026 chez **Zoho Mail**, forfait **Mail Lite**
+(15 C$ par an, une boîte, 5 Go). Cette section documente ce qui a été
+fait, pour pouvoir le refaire ou le dépanner.
 
-#### Ce qui a été testé, et pourquoi c'est moins simple que prévu
+#### Ce qu'il faut savoir avant de toucher à quoi que ce soit
 
-- **L'offre gratuite de Zoho Mail n'est pas disponible au Canada.** Elle
-  existe, mais Zoho la réserve à certains centres de données
-  (« Available only in select data centers »). À l'inscription depuis le
-  Canada, seuls les forfaits payants sont proposés. Inutile d'insister.
+- **Le compte est sur le centre de données canadien** (`zohocloud.ca`),
+  pas sur le centre international. Tous les tutoriels que vous
+  trouverez en ligne donnent des valeurs en `.zoho.com` : **elles ne
+  fonctionnent pas ici**. Les bonnes valeurs sont celles ci-dessous, et
+  surtout celles affichées dans votre propre console Zoho.
+- **L'offre gratuite de Zoho n'existe pas au Canada.** Elle est
+  réservée à certains centres de données. Inutile de la chercher.
+- **Google supprime « Send mail as »** pour les adresses non hébergées
+  chez Google en janvier 2027. Ne bâtissez aucune solution sur l'idée
+  de tout faire depuis Gmail avec une adresse personnelle.
 
-- **L'astuce « tout faire depuis Gmail » va cesser de fonctionner.**
-  Google a annoncé la suppression de « Envoyer des e-mails en tant que »
-  (*Send mail as*) pour les adresses qui ne sont pas hébergées chez
-  Google, **en janvier 2027**. Les ajouts de nouvelles adresses sont déjà
-  bloqués progressivement. Ne construisez rien là-dessus : ce serait à
-  refaire dans quelques semaines.
+#### Les six enregistrements DNS dans Cloudflare
 
-#### La marche à suivre recommandée
+Dans Cloudflare : `fercomex-tcn.org` → **DNS** → **Records**
+(affiché « Archives » en français — c'est une traduction ratée de
+« Records »). Attention aussi : dans le menu « Type », **TXT s'affiche
+« SMS »** et **A s'affiche « UN »**. Ce sont des bugs de traduction.
 
-**Étape 1 — aujourd'hui, 5 minutes, gratuit : boucher le trou.**
+| Type | Nom | Valeur | Priorité | Rôle |
+|------|-----|--------|----------|------|
+| TXT | `@` | `zoho-verification=zb52935508.zmverify.zohocloud.ca` | — | prouve que le domaine est à nous |
+| MX | `@` | `mx.zohocloud.ca` | 10 | réception du courrier |
+| MX | `@` | `mx2.zohocloud.ca` | 20 | secours |
+| MX | `@` | `mx3.zohocloud.ca` | 50 | secours |
+| TXT | `@` | `v=spf1 include:zohocloud.ca ~all` | — | SPF : autorise Zoho à écrire en notre nom |
+| TXT | `zmail._domainkey` | la clé DKIM affichée par Zoho | — | DKIM : signe nos courriels |
 
-Activez la redirection Cloudflare, pour qu'aucun message ne se perde :
+À ne pas oublier :
 
-1. https://dash.cloudflare.com → `fercomex-tcn.org`
-2. Menu de gauche : **Email** → **Email Routing** → **Get started**
-3. Adresse `contact` → destination : votre Gmail
-4. Cliquez le lien de confirmation reçu par courriel
-5. Cloudflare ajoute seul les enregistrements DNS nécessaires
+- **Un seul SPF** par domaine. Deux enregistrements `v=spf1` s'annulent
+  et détruisent la protection.
+- La clé DKIM se colle **d'un seul bloc**, sans espace ni retour à la
+  ligne. Une seule espace au milieu suffit à invalider la signature,
+  et les courriels de l'ONG partiraient en indésirable chez les
+  bailleurs.
+- Les MX et les TXT ne se proxifient jamais : laissez « DNS only ».
+- **Ne touchez pas aux deux CNAME** `fercomex-tcn.org` et
+  `www.fercomex-tcn.org` qui pointent vers `fercomex-tcn.pages.dev` :
+  ce sont eux qui servent le site.
 
-Tout ce qui est envoyé à `contact@fercomex-tcn.org` arrive alors dans
-votre boîte habituelle. **Limite :** vous pouvez recevoir, pas envoyer.
-Si vous répondez, votre adresse personnelle s'affiche.
+#### Vérification des enregistrements, sans logiciel
 
-**Étape 2 — quand vous voulez : pouvoir répondre au nom de l'ONG.**
+Zoho fournit un outil qui lit le DNS depuis l'extérieur, plus fiable
+que l'affichage de Cloudflare :
+`https://zohomail.tools/#domainDetails/fercomex-tcn.org`
 
-Deux voies, au choix :
+#### Pourquoi nous avons refusé la configuration « en un clic »
 
-| | Zoho **Mail Lite** | **Google for Nonprofits** |
-|---|---|---|
-| Coût | ≈ 1,56 C$/mois/boîte, facturé à l'année (≈ 19 C$/an + taxes) | Gratuit |
-| Délai | immédiat | plusieurs semaines (dossier à valider) |
-| Conditions | aucune | statuts de l'ONGD + preuve d'enregistrement ; **vérifiez d'abord que la RDC est un pays éligible** |
-| Accès | IMAP inclus → n'importe quel logiciel de messagerie | Google Workspace complet |
+Zoho propose deux fois de se connecter lui-même à Cloudflare pour y
+écrire les enregistrements. **Nous avons refusé les deux fois.** Cela
+reviendrait à lui donner un accès en écriture sur toute la zone DNS,
+y compris les enregistrements qui font fonctionner le site. Pour six
+valeurs à coller à la main, le gain de temps ne vaut pas ce risque.
 
-Si l'ONG peut mettre 19 C$ par an, **Mail Lite règle la question ce
-soir**. Si elle n'a aucun budget, montez le dossier Google for
-Nonprofits et restez sur la redirection Cloudflare en attendant.
+#### Ce qu'il reste à faire
 
-> ⚠️ Les deux services se disputent les enregistrements **MX**. Avant de
-> passer à Zoho ou à Google, désactivez d'abord la redirection
-> Cloudflare : **Email** → **Email Routing** → **Settings** → **Disable**.
+- [ ] **Double authentification** sur le compte Zoho : photo de profil
+      → **My Account** → **Security** → **Multi-Factor Authentication**.
+      Cette boîte est à la fois l'adresse publique de l'ONG et le compte
+      super-administrateur ; elle recevra des tentatives d'hameçonnage.
+- [ ] **DMARC** (facultatif mais recommandé) : un TXT de plus dans
+      Cloudflare, Nom `_dmarc`, contenu
+      `v=DMARC1; p=none; rua=mailto:contact@fercomex-tcn.org`.
+      Il empêche qu'on se fasse passer pour l'ONG auprès des bailleurs.
 
-#### Si vous prenez Zoho Mail Lite — les réglages DNS
+#### Pour ajouter d'autres adresses
 
-1. **Prouver que le domaine est à vous.** Zoho propose deux méthodes.
-   **Refusez la vérification « en un clic »** : elle demande à Zoho de se
-   connecter à votre fournisseur DNS pour y écrire lui-même les
-   enregistrements, ce qui revient à lui donner un accès en écriture sur
-   tout le domaine `fercomex-tcn.org` — y compris les enregistrements qui
-   font fonctionner le site. Choisissez la méthode manuelle (« ou »,
-   en dessous) : elle ne donne aucun accès.
-
-   Zoho affiche alors un enregistrement TXT. Dans Cloudflare : `fercomex-tcn.org` → **DNS** → **Records** →
-   **Add record** → Type **TXT**, Name `@`, Content = la valeur donnée
-   par Zoho. Revenez chez Zoho et cliquez **Verify**.
-
-2. **Créer la boîte** `contact` → elle devient le compte administrateur.
-
-3. **Rediriger le courrier vers Zoho.** Dans Cloudflare → DNS,
-   supprimez les anciens **MX**, puis ajoutez les trois que Zoho indique,
-   avec leurs priorités (10, 20, 50 en général).
-
-   ⚠️ **Ne recopiez aucune valeur trouvée ailleurs, pas même ici.** Les
-   noms de serveurs dépendent du centre de données où le compte a été
-   créé. Le compte de l'ONG est sur le centre **canadien**
-   (`zohocloud.ca`) : ses serveurs ne sont donc PAS les `mx.zoho.com`
-   que l'on trouve dans la plupart des tutoriels. Les seules valeurs
-   justes sont celles affichées dans votre console Zoho, à l'étape
-   **Mappage DNS**.
-
-4. **Prouver que vos courriels sont authentiques** (sinon ils partent en
-   indésirable chez vos bailleurs) :
-
-   | Type | Name              | Content |
-   |------|-------------------|---------|
-   | TXT  | `@`               | la valeur SPF affichée par Zoho (elle dépend du centre de données — souvent `v=spf1 include:zoho.com ~all`, mais vérifiez) |
-   | TXT  | `zmail._domainkey` | la clé DKIM générée par Zoho |
-   | TXT  | `_dmarc`          | `v=DMARC1; p=none; rua=mailto:contact@fercomex-tcn.org` |
-
-   La clé DKIM se génère chez Zoho : **Admin Console** → **Domains** →
-   `fercomex-tcn.org` → **Email Configuration** → **DKIM**.
-
-   ⚠️ **Un seul enregistrement SPF** par domaine. Si un TXT commençant
-   par `v=spf1` existe déjà, **modifiez-le** au lieu d'en ajouter un
-   second — deux SPF annulent la protection.
-
-5. **Vérifier.** Depuis votre Gmail, écrivez à `contact@fercomex-tcn.org`.
-   Répondez depuis Zoho : la réponse doit partir de
-   `contact@fercomex-tcn.org` et ne pas tomber dans les indésirables.
-
-#### Et après
-
-Chez Zoho, chaque boîte supplémentaire (`direction@`, `partenariats@`…)
-est facturée au même tarif. Vous pouvez aussi créer des **alias**
-gratuits : `info@` qui arrive dans la boîte `contact@`, par exemple.
-
-Dans tous les cas, activez la **double authentification** sur le compte :
-cette boîte devient l'adresse de référence de l'ONG, donc une cible.
+Chaque **boîte** supplémentaire (`direction@`, `partenariats@`) est
+facturée au même tarif. En revanche les **alias** sont gratuits :
+`info@` peut arriver dans la boîte `contact@` sans rien payer.
+Console d'administration → **Utilisateurs** → le compte → **Alias**.
 
 ---
 

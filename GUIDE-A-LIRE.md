@@ -186,32 +186,38 @@ Nonprofits et restez sur la redirection Cloudflare en attendant.
 
 #### Si vous prenez Zoho Mail Lite — les réglages DNS
 
-1. **Prouver que le domaine est à vous.** Zoho affiche un enregistrement
-   TXT. Dans Cloudflare : `fercomex-tcn.org` → **DNS** → **Records** →
+1. **Prouver que le domaine est à vous.** Zoho propose deux méthodes.
+   **Refusez la vérification « en un clic »** : elle demande à Zoho de se
+   connecter à votre fournisseur DNS pour y écrire lui-même les
+   enregistrements, ce qui revient à lui donner un accès en écriture sur
+   tout le domaine `fercomex-tcn.org` — y compris les enregistrements qui
+   font fonctionner le site. Choisissez la méthode manuelle (« ou »,
+   en dessous) : elle ne donne aucun accès.
+
+   Zoho affiche alors un enregistrement TXT. Dans Cloudflare : `fercomex-tcn.org` → **DNS** → **Records** →
    **Add record** → Type **TXT**, Name `@`, Content = la valeur donnée
    par Zoho. Revenez chez Zoho et cliquez **Verify**.
 
 2. **Créer la boîte** `contact` → elle devient le compte administrateur.
 
 3. **Rediriger le courrier vers Zoho.** Dans Cloudflare → DNS,
-   supprimez les anciens **MX**, puis ajoutez les trois que Zoho indique.
-   Ils ressemblent à ceci :
+   supprimez les anciens **MX**, puis ajoutez les trois que Zoho indique,
+   avec leurs priorités (10, 20, 50 en général).
 
-   | Type | Name | Mail server   | Priority |
-   |------|------|---------------|----------|
-   | MX   | `@`  | `mx.zoho.com`  | 10 |
-   | MX   | `@`  | `mx2.zoho.com` | 20 |
-   | MX   | `@`  | `mx3.zoho.com` | 50 |
-
-   ⚠️ Recopiez **exactement** les valeurs affichées par Zoho : elles
-   changent selon le centre de données où le compte a été créé.
+   ⚠️ **Ne recopiez aucune valeur trouvée ailleurs, pas même ici.** Les
+   noms de serveurs dépendent du centre de données où le compte a été
+   créé. Le compte de l'ONG est sur le centre **canadien**
+   (`zohocloud.ca`) : ses serveurs ne sont donc PAS les `mx.zoho.com`
+   que l'on trouve dans la plupart des tutoriels. Les seules valeurs
+   justes sont celles affichées dans votre console Zoho, à l'étape
+   **Mappage DNS**.
 
 4. **Prouver que vos courriels sont authentiques** (sinon ils partent en
    indésirable chez vos bailleurs) :
 
    | Type | Name              | Content |
    |------|-------------------|---------|
-   | TXT  | `@`               | `v=spf1 include:zoho.com ~all` |
+   | TXT  | `@`               | la valeur SPF affichée par Zoho (elle dépend du centre de données — souvent `v=spf1 include:zoho.com ~all`, mais vérifiez) |
    | TXT  | `zmail._domainkey` | la clé DKIM générée par Zoho |
    | TXT  | `_dmarc`          | `v=DMARC1; p=none; rua=mailto:contact@fercomex-tcn.org` |
 

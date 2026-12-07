@@ -57,7 +57,36 @@
 
   <!-- ==================== GRILLE DES ACTUALITÉS ====================
        POUR AJOUTER UNE ACTUALITÉ :
-       1. Copiez un bloc         <article class="carte-actu">
+       1. Copiez un bloc entier, depuis la ligne <article class="carte-actu">
+          jusqu'à la ligne </article> qui lui correspond
+       2. Collez-le juste sous le repère « AJOUTEZ ICI » ci-dessous, pour
+          que la nouvelle la plus récente apparaisse en premier
+       3. Changez l'année, le titre et le texte
+       4. Faites la même chose dans en/news.html, en anglais
+
+       ATTENTION : ne supprimez jamais la ligne de fermeture juste en
+       dessous (les trois caractères tiret, tiret, chevron fermant).
+       Un commentaire HTML qu'on oublie de refermer rend invisible TOUT
+       ce qui le suit : c'est exactement ce qui était arrivé à cette
+       page, qui n'affichait plus aucune actualité.
+       ==================================================== -->
+
+  <section class="section section--sable">
+    <div class="conteneur">
+      <div class="grille-actus">
+
+        <!-- ===== AJOUTEZ ICI (la plus récente en premier) ===== -->
+
+        <article class="carte-actu">
+          <div class="bandeau-actu"><span>2026</span></div>
+          <div class="carte-actu__corps">
+            <time datetime="2026-11">Novembre 2026</time>
+            <h3>FERCOMEX-TCN se dote d'un site web bilingue</h3>
+            <p>L'organisation publie son premier site, en français et en anglais, à l'adresse fercomex-tcn.org, et ouvre une adresse de contact officielle. Partenaires, bailleurs et communautés peuvent désormais nous joindre directement et suivre nos actions.</p>
+          </div>
+        </article>
+
+        <article class="carte-actu">
           <img src="images/actu-2025.jpg" alt="Big bags de bouteilles collectées, marqués FERCOMEX-TCN">
           <div class="carte-actu__corps">
             <time datetime="2025">2025</time>
@@ -79,6 +108,15 @@
             <time datetime="2021">2021</time>
             <h3>Démarrage de la production agricole à petite échelle</h3>
             <p>Maïs, vétiver, hibiscus, soja, carottes et oignons : les terres acquises en 2011 entrent en production, au bénéfice direct de la sécurité alimentaire des communautés.</p>
+          </div>
+        </article>
+
+        <article class="carte-actu">
+          <div class="bandeau-actu"><span>2018</span></div>
+          <div class="carte-actu__corps">
+            <time datetime="2018">2018</time>
+            <h3>Fabrication de briques pour la porcherie</h3>
+            <p>Des briques produites sur place rendent possible la construction de la porcherie : une démarche d'autonomie qui garde les ressources au sein de la communauté.</p>
           </div>
         </article>
 
